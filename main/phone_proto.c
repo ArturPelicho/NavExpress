@@ -109,6 +109,12 @@ size_t phone_telemetry_encode(const phone_telemetry_t *t, uint8_t *buf, size_t s
     put16(&p, t->learn_s);
     put16(&p, t->shift_rpm);
     put16(&p, t->range_l100_x100);
+    put16(&p, t->baro_kpa);
+    put16(&p, t->o2b_mv);
+    put8(&p, t->can_temp_raw);
+    put8(&p, t->can_status);
+    put8(&p, t->inj_wraps);
+    put32(&p, t->board_ms);
     return (size_t)(p - buf);
 }
 
@@ -148,5 +154,11 @@ bool phone_telemetry_decode(const uint8_t *buf, size_t len, phone_telemetry_t *t
     t->learn_s = get16(&p);
     t->shift_rpm = get16(&p);
     t->range_l100_x100 = get16(&p);
+    t->baro_kpa = get16(&p);
+    t->o2b_mv = get16(&p);
+    t->can_temp_raw = get8(&p);
+    t->can_status = get8(&p);
+    t->inj_wraps = get8(&p);
+    t->board_ms = get32(&p);
     return true;
 }
