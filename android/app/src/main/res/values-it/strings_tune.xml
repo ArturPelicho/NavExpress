@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tune_tab">Messa a punto</string>
+    <string name="tune_title">Registro di messa a punto del motore</string>
+    <string name="tune_intro">Registra tutte le letture della scheda dieci volte al secondo in un file CSV: giri, farfalla, pressione di aspirazione (MAP), pressione ambiente, iniezione, O2, correzioni, anticipo, temperature, batteria, velocità e il GPS del telefono. Continua a registrare a schermo spento.</string>
+    <string name="tune_start">Avvia registrazione</string>
+    <string name="tune_stop">Ferma</string>
+    <string name="tune_recording">In registrazione</string>
+    <string name="tune_mark">Segno %1$d</string>
+    <string name="tune_mark_hint">Tocca Segno all\'inizio di ogni fase del test. Il numero finisce nella colonna mark del file.</string>
+    <string name="tune_no_board">La scheda non è collegata. Le righe si scrivono solo mentre invia dati.</string>
+    <string name="tune_now">Adesso</string>
+    <string name="tune_throttle">Farfalla</string>
+    <string name="tune_map">Pressione di aspirazione (MAP)</string>
+    <string name="tune_baro">Pressione ambiente</string>
+    <string name="tune_test_title">Test della farfalla: MAP a metà vs tutta aperta</string>
+    <string name="tune_test_hint">Stessa marcia, motore caldo. Tieni ogni regime (±300) per qualche secondo con la farfalla vicino a 45, poi tutta aperta (75 o più). Fino a %1$d kPa di differenza: la farfalla non limita il motore a quel regime.</string>
+    <string name="tune_col_rpm">giri/min</string>
+    <string name="tune_col_half">Farfalla ≈45</string>
+    <string name="tune_col_full">Tutta aperta</string>
+    <string name="tune_col_diff">Differenza</string>
+    <string name="tune_test_legend">Contano solo le letture rimaste mezzo secondo nella stessa cella, mai durante il taglio d\'iniezione. La tabella riparte a ogni registrazione; il file conserva tutto.</string>
+    <string name="tune_files">Registri salvati</string>
+    <string name="tune_files_none">Ancora nessun registro.</string>
+    <string name="tune_share">Condividi</string>
+    <string name="tune_delete">Elimina</string>
+    <string name="tune_share_failed">Impossibile condividere il file.</string>
+</resources>

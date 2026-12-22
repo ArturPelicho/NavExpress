@@ -2917,9 +2917,15 @@ static void phone_telemetry_fill(phone_telemetry_t *tm)
     tm->stft_x10 = ROW_OK(0x06) ? (int16_t)ROW(0x06) : PHONE_TM_NA16S;
     tm->ltft_x10 = ROW_OK(0x07) ? (int16_t)ROW(0x07) : PHONE_TM_NA16S;
     tm->spark_x10 = ROW_OK(0x0E) ? (int16_t)ROW(0x0E) : PHONE_TM_NA16S;
+    tm->baro_kpa = ROW_OK(0x33) ? (uint16_t)ROW(0x33) : PHONE_TM_NA16;
+    tm->o2b_mv = ROW_OK(0x15) ? (uint16_t)ROW(0x15) : PHONE_TM_NA16;
 #undef ROW_OK
 #undef ROW
     tm->inj_x10000 = engine_fresh ? bike.inj_rebuilt : 0;
+    tm->can_temp_raw = engine_fresh ? bike.temp_raw : 0;
+    tm->can_status = engine_fresh ? bike.status : 0;
+    tm->inj_wraps = engine_fresh ? bike.inj_wraps : 0;
+    tm->board_ms = now_ms();
     if (tm->rpm >= rt_param(RTP_RPM_SHIFT)) tm->flags2 |= PHONE_TM2_SHIFT;
     tm->shift_rpm = (uint16_t)rt_param(RTP_RPM_SHIFT);
 

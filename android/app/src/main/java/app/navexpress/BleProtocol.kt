@@ -36,6 +36,7 @@ object BleProtocol {
     const val GPS_LEN = 24
     const val TM_LEN = 73          // shortest version-1 telemetry
     const val TM_LEN_RANGE = 75    // + consumption the range uses
+    const val TM_LEN_TUNE = 86     // + barometer, 2nd O2, raw CAN temp/status, INJ wraps, board clock
     const val NA16 = 0xFFFF
     const val NA16S = Short.MIN_VALUE.toInt()
 
@@ -81,6 +82,8 @@ object BleProtocol {
         return b.array()
     }
 
+    private fun engineFreshOf(flags: Int) = (flags and 2) != 0
+
     fun decodeTelemetry(data: ByteArray): Telemetry? {
         if (data.size < TM_LEN || data[0].toInt() != VERSION) return null
         val b = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN)
@@ -121,6 +124,13 @@ object BleProtocol {
         val learnS = u16()
         val shiftRpm = u16()
         val rangeL100 = if (data.size >= TM_LEN_RANGE) u16() else NA16
+        val tune = data.size >= TM_LEN_TUNE
+        val baro = if (tune) u16() else NA16
+        val o2b = if (tune) u16() else NA16
+        val canTemp = if (tune) u8() else -1
+        val canStatus = if (tune) u8() else -1
+        val injWraps = if (tune) u8() else -1
+        val boardMs = if (tune) u32() else -1L
         fun opt(v: Int, scale: Double) = if (v == NA16) null else v / scale
         fun optS(v: Int, scale: Double) = if (v == NA16S) null else v / scale
         return Telemetry(
@@ -167,6 +177,12 @@ object BleProtocol {
             learnS = learnS,
             shiftRpm = shiftRpm,
             rangeL100 = opt(rangeL100, 100.0),
+            baroKpa = opt(baro, 1.0),
+            o2bV = opt(o2b, 1000.0),
+            canTempRaw = canTemp.takeIf { tune && engineFreshOf(flags) },
+            canStatus = canStatus.takeIf { tune && engineFreshOf(flags) },
+            injWraps = injWraps.takeIf { tune && engineFreshOf(flags) },
+            boardMs = boardMs.takeIf { tune },
         )
     }
 }
@@ -216,6 +232,19 @@ data class Telemetry(
     val shiftRpm: Int,
     /** L/100 km the range is computed with: baseline blended with the since-fill average. */
     val rangeL100: Double? = null,
+    // Engine tuning log fields (firmware from 2026-12; null with older boards).
+    /** Ambient (barometric) pressure from the ECU, PID 33. */
+    val baroKpa: Double? = null,
+    /** Second O2 reading, PID 15. */
+    val o2bV: Double? = null,
+    /** 0x110 B4 as the ECU sends it (an engine temperature, scale provisional). */
+    val canTempRaw: Int? = null,
+    /** 0x110 B7 status bits as sent. */
+    val canStatus: Int? = null,
+    /** Times the INJ field wrapped past 16 bits; 255 = pattern not recognised. */
+    val injWraps: Int? = null,
+    /** Board clock (ms since boot) when the packet was made. */
+    val boardMs: Long? = null,
 ) {
     /** Speed to show: wheel sensor, then the gear estimate (CAN rate), then GPS. */
     val displaySpeed: Double?

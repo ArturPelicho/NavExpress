@@ -18,7 +18,7 @@ int main(void)
         .speed_kmh = 87.3f, .speed_acc_kmh = 1.8f, .lat_e7 = 387223000, .lon_e7 = -91393000,
         .h_acc_m = 4.2f, .alt_m = -12, .bearing_deg = 271.5f, .fix_age_ms = 120,
     };
-    uint8_t buf[80];
+    uint8_t buf[PHONE_TM_LEN];
     assert(phone_gps_encode(&g, buf, sizeof(buf)) == PHONE_GPS_LEN);
     assert(buf[0] == 1 && buf[2] == 0x01 && buf[3] == 0x02); /* seq little-endian */
     assert(buf[4] == (2425 & 0xFF) && buf[5] == (2425 >> 8)); /* 87.3 km/h = 2425 cm/s */
@@ -53,10 +53,17 @@ int main(void)
     t.fill_m = 98765;
     t.shift_rpm = 10000;
     t.range_l100_x100 = 255;
+    t.baro_kpa = 101;
+    t.o2b_mv = PHONE_TM_NA16;
+    t.can_temp_raw = 0xB7;
+    t.can_status = 0x88;
+    t.inj_wraps = 2;
+    t.board_ms = 123456789;
     size_t n = phone_telemetry_encode(&t, buf, sizeof(buf));
     assert(n == PHONE_TM_LEN);
     assert(phone_telemetry_encode(&t, buf, PHONE_TM_LEN - 1) == 0);
     phone_telemetry_t u;
+    memset(&u, 0, sizeof(u));
     assert(phone_telemetry_decode(buf, n, &u));
     assert(!memcmp(&t, &u, sizeof(t)));
 

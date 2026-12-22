@@ -7,6 +7,20 @@ changes in a short window after each update. Bike unit firmware changes are in t
 
 Versions not listed are build fixes or small steps inside the ranges below.
 
+## 2026-12-22
+
+**Engine tuning log**
+- Settings → Diagnostics → Tuning records every reading from the bike unit ten times a second
+  to a CSV file: rpm, throttle, intake pressure (MAP), ambient pressure, injection, O2, trims,
+  spark advance, temperatures, battery, speed, phone GPS and, where the phone has one, its
+  barometer. A Mark button numbers moments of the ride in the file. Logs are shared from the
+  same screen.
+- A throttle test table fills live: mean MAP with the throttle near half (≈45) and fully open
+  at 4000, 6000 and 8500 rpm, and the difference between them.
+- Ambient pressure, the second O2 reading, the raw CAN temperature and status bits and the
+  board clock need the bike unit firmware from this date; with older firmware those columns
+  stay empty.
+
 ## 2026-10-22 · v0.1.118 – v0.1.168
 
 **One set of controls everywhere** (v0.1.168)

@@ -92,6 +92,17 @@
     "As setas do vento ficam espalhadas pelo ecrã em qualquer zoom, também de perto.",
     "Vertical: a barra de progresso já não encavalita os textos (só subida e descida quando o ecrã é estreito)."
    ]
+  },
+  {
+   "id": 8,
+   "en": [
+    "Settings → Diagnostics → Tuning: records every engine reading (rpm, throttle, MAP, ambient pressure, injection, O2, trims, advance, temperatures, GPS) ten times a second to a CSV file you can share.",
+    "Throttle test table: MAP at half and full throttle at 4000, 6000 and 8500 rpm, filled live while you ride."
+   ],
+   "pt": [
+    "Definições → Diagnóstico → Afinação: grava todas as leituras do motor (rotação, borboleta, MAP, pressão ambiente, injeção, O2, correções, avanço, temperaturas, GPS) dez vezes por segundo num CSV que podes partilhar.",
+    "Tabela do teste da borboleta: MAP a meio e toda aberta às 4000, 6000 e 8500 rpm, preenchida em direto enquanto andas."
+   ]
   }
  ]
 }
