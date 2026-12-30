@@ -32,7 +32,11 @@ and the suggested constant ignored partial fills made between two fills to full.
 current tank lost). The first span after flashing doesn't know partial fills made before
 the flash.
 
-**Status.** Host tests pass and the firmware builds with ESP-IDF 6.0. Not flashed yet.
+**Status.** Host tests pass. Flashed on 2026-12-30 together with PRs #17 and #18 (build
+`app-v0.1.188-10-g489990e`, branch `claude/flash-combined-17-18-19`), app partition only: it
+boots and the stored tank, trip and parameters came through unchanged. The `FILL` commands
+have not been used on the bike yet. On the board's native USB port, esptool's normal reset
+leaves it in the bootloader; use `--after watchdog-reset`.
 
 ## 2026-10-25 · ZS125GY-13-E55 project · ECU identification probe
 
