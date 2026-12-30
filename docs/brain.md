@@ -133,7 +133,8 @@ endpoint; measure the bike's own termination first.
   estimate. `FILL FULL <L> KM <km>` (or `FILL ADD ... KM ...`) gives the
   span's km off the bike's trip meter, used for the real figure when the
   board missed km without a speed source; the injection integral runs
-  without one.
+  without one. With `KM`, a first fill to full also gets its real figure,
+  though the board's estimate then covers its own counters, not that span.
 - Runtime parameters (`main/rt_params.*`, menuconfig **Speed, gears, tank and
   phone link** for the defaults): `PARAM` lists them, `PARAM SET <NAME> <n>`
   changes one and stores it. Other commands: `AVG RESET`, `TANK`, `GEAR`,

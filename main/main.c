@@ -1597,6 +1597,7 @@ static bool ride_speed_step(uint32_t dt_ms, float *kmh)
  *           est100=<L/100km> closed=<0|1> span=<L> real=<L/100km> k=<x1000>
  * closed=1: km/est/span run from the previous fill to full, and real is
  * the pump's litres over that span per 100 km (on km_user when given).
+ * closed=0 with full=1 and km_user: real is this fill's litres on km_user.
  * Unknown values are "?". */
 static void fill_rec_report(const tank_fill_rec_t *r)
 {

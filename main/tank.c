@@ -142,8 +142,9 @@ bool tank_log_get(const tank_log_t *log, uint32_t i, tank_fill_rec_t *out)
 bool tank_rec_real_l100(const tank_fill_rec_t *r, float *out)
 {
     float km = r->km_user > 0.0f ? r->km_user : r->km;
-    if (!r->closed || !(km >= TANK_REAL_MIN_KM)) return false;
-    *out = r->pump_span_l / km * 100.0f;
+    bool rider_span = r->full && r->km_user > 0.0f;
+    if ((!r->closed && !rider_span) || !(km >= TANK_REAL_MIN_KM)) return false;
+    *out = (r->closed ? r->pump_span_l : r->pump_l) / km * 100.0f;
     return true;
 }
 
