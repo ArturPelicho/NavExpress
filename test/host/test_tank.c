@@ -88,6 +88,14 @@ int main(void)
         /* First fill to full: nothing to close yet. */
         const tank_fill_rec_t *p = tank_log_fill(&log, &s, 7.0f, true, k, 0.0f);
         assert(p->seq == 1 && p->full && !p->closed && !tank_rec_real_l100(p, &l100));
+        /* Same fill with the rider's km: real from this fill's litres. */
+        tank_log_t first;
+        tank_log_init(&first);
+        p = tank_log_fill(&first, &s, 14.0f, true, k, 550.0f);
+        assert(!p->closed && tank_rec_real_l100(p, &l100) && near(l100, 2.5455, 1e-3));
+        /* A partial fill never has one, km or not. */
+        p = tank_log_fill(&first, &s, 3.0f, false, k, 100.0f);
+        assert(!tank_rec_real_l100(p, &l100));
         tank_fill(&s, 7.0f, true, 12.0f, k, NULL, NULL);
 
         /* 100 km on 2.5 L (board), then 2 L partial. */

@@ -123,7 +123,9 @@ bool tank_log_get(const tank_log_t *log, uint32_t i, tank_fill_rec_t *out);
 
 /* Real and estimated L/100km of a record; false when not computable
  * (real: span not closed or under TANK_REAL_MIN_KM). Real uses km_user
- * when given, est the board's km. */
+ * when given, est the board's km. A fill to full with km_user also has a
+ * real figure when the previous full was never recorded: the rider vouches
+ * for the km since it, over this fill's litres alone. */
 bool tank_rec_real_l100(const tank_fill_rec_t *r, float *out);
 bool tank_rec_est_l100(const tank_fill_rec_t *r, float *out);
 
