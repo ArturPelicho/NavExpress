@@ -124,7 +124,17 @@ endpoint; measure the bike's own termination first.
   gear shows as `G1`..`G5` under the temperature unit.
 - Tank (`main/tank.*`): `FILL FULL <L>`, `FILL ADD <L>` or `TANK SET <L>`;
   level, since-fill average and range, all saved in NVS. Two fills to full
-  give a suggested `FUEL_K` from the pump litres.
+  give a suggested `FUEL_K` from every litre pumped between them (partial
+  fills included).
+- Fill-up history (`tank_log_t`, NVS key `filllog1`, last 16): each `FILL`
+  answers a `FILLREC` line; `FILLS` lists them newest first, `FILLS CLEAR`
+  empties the list. A fill to full after an earlier one closes a span and
+  gives the real consumption (pump litres / km x 100) next to the board's
+  estimate. `FILL FULL <L> KM <km>` (or `FILL ADD ... KM ...`) gives the
+  span's km off the bike's trip meter, used for the real figure when the
+  board missed km without a speed source; the injection integral runs
+  without one. With `KM`, a first fill to full also gets its real figure,
+  though the board's estimate then covers its own counters, not that span.
 - Runtime parameters (`main/rt_params.*`, menuconfig **Speed, gears, tank and
   phone link** for the defaults): `PARAM` lists them, `PARAM SET <NAME> <n>`
   changes one and stores it. Other commands: `AVG RESET`, `TANK`, `GEAR`,

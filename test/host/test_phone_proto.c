@@ -57,6 +57,7 @@ int main(void)
     assert(n == PHONE_TM_LEN);
     assert(phone_telemetry_encode(&t, buf, PHONE_TM_LEN - 1) == 0);
     phone_telemetry_t u;
+    memset(&u, 0, sizeof(u));
     assert(phone_telemetry_decode(buf, n, &u));
     assert(!memcmp(&t, &u, sizeof(t)));
 
