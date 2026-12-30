@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tune_tab">Tuning</string>
+    <string name="tune_title">Engine tuning log</string>
+    <string name="tune_intro">Records every reading from the board ten times a second to a CSV file: rpm, throttle, intake pressure (MAP), ambient pressure, injection, O2, trims, advance, temperatures, battery, speed and the phone GPS. It keeps recording with the screen off.</string>
+    <string name="tune_start">Start recording</string>
+    <string name="tune_stop">Stop</string>
+    <string name="tune_recording">Recording</string>
+    <string name="tune_mark">Mark %1$d</string>
+    <string name="tune_mark_hint">Tap Mark at the start of each test step. The number goes into the mark column of the file.</string>
+    <string name="tune_no_board">The board is not connected. Rows are only written while it sends data.</string>
+    <string name="tune_now">Now</string>
+    <string name="tune_throttle">Throttle</string>
+    <string name="tune_map">Intake pressure (MAP)</string>
+    <string name="tune_baro">Ambient pressure</string>
+    <string name="tune_test_title">Throttle test: MAP at half vs full throttle</string>
+    <string name="tune_test_hint">Same gear, warm engine. Hold each rpm (±300) for a few seconds with the throttle reading near 45, then fully open (75 or more). Up to %1$d kPa apart: the throttle is not what limits the engine at that rpm.</string>
+    <string name="tune_col_rpm">rpm</string>
+    <string name="tune_col_half">Throttle ≈45</string>
+    <string name="tune_col_full">Fully open</string>
+    <string name="tune_col_diff">Difference</string>
+    <string name="tune_test_legend">Only readings that stay half a second in one cell count, and never during fuel cut. The table restarts with each recording; the file keeps everything.</string>
+    <string name="tune_files">Saved logs</string>
+    <string name="tune_files_none">No logs yet.</string>
+    <string name="tune_share">Share</string>
+    <string name="tune_delete">Delete</string>
+    <string name="tune_share_failed">Could not share the file.</string>
+</resources>

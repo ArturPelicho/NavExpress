@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tune_tab">Réglage</string>
+    <string name="tune_title">Journal de réglage moteur</string>
+    <string name="tune_intro">Enregistre toutes les mesures du boîtier dix fois par seconde dans un fichier CSV : régime, papillon, pression d\'admission (MAP), pression ambiante, injection, O2, corrections, avance, températures, batterie, vitesse et le GPS du téléphone. L\'enregistrement continue écran éteint.</string>
+    <string name="tune_start">Démarrer l\'enregistrement</string>
+    <string name="tune_stop">Arrêter</string>
+    <string name="tune_recording">Enregistrement</string>
+    <string name="tune_mark">Repère %1$d</string>
+    <string name="tune_mark_hint">Touchez Repère au début de chaque étape du test. Le numéro va dans la colonne mark du fichier.</string>
+    <string name="tune_no_board">Le boîtier n\'est pas connecté. Les lignes ne sont écrites que lorsqu\'il envoie des données.</string>
+    <string name="tune_now">Maintenant</string>
+    <string name="tune_throttle">Papillon</string>
+    <string name="tune_map">Pression d\'admission (MAP)</string>
+    <string name="tune_baro">Pression ambiante</string>
+    <string name="tune_test_title">Test du papillon : MAP à mi-ouverture vs plein gaz</string>
+    <string name="tune_test_hint">Même rapport, moteur chaud. Tenez chaque régime (±300) quelques secondes avec le papillon vers 45, puis plein gaz (75 ou plus). Jusqu\'à %1$d kPa d\'écart : le papillon ne limite pas le moteur à ce régime.</string>
+    <string name="tune_col_rpm">tr/min</string>
+    <string name="tune_col_half">Papillon ≈45</string>
+    <string name="tune_col_full">Plein gaz</string>
+    <string name="tune_col_diff">Écart</string>
+    <string name="tune_test_legend">Seules comptent les mesures restées une demi-seconde dans la même case, jamais en coupure d\'injection. Le tableau repart à zéro à chaque enregistrement ; le fichier garde tout.</string>
+    <string name="tune_files">Journaux enregistrés</string>
+    <string name="tune_files_none">Aucun journal pour l\'instant.</string>
+    <string name="tune_share">Partager</string>
+    <string name="tune_delete">Supprimer</string>
+    <string name="tune_share_failed">Impossible de partager le fichier.</string>
+</resources>

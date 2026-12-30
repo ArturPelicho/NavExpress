@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tune_tab">Abstimmung</string>
+    <string name="tune_title">Motor-Abstimmungsprotokoll</string>
+    <string name="tune_intro">Zeichnet jeden Messwert der Platine zehnmal pro Sekunde in eine CSV-Datei auf: Drehzahl, Drosselklappe, Saugrohrdruck (MAP), Umgebungsdruck, Einspritzung, O2, Korrekturen, Zündwinkel, Temperaturen, Batterie, Geschwindigkeit und das GPS des Handys. Läuft auch bei ausgeschaltetem Bildschirm weiter.</string>
+    <string name="tune_start">Aufzeichnung starten</string>
+    <string name="tune_stop">Stopp</string>
+    <string name="tune_recording">Aufzeichnung läuft</string>
+    <string name="tune_mark">Marke %1$d</string>
+    <string name="tune_mark_hint">Tippe zu Beginn jedes Testschritts auf Marke. Die Nummer landet in der Spalte mark der Datei.</string>
+    <string name="tune_no_board">Die Platine ist nicht verbunden. Zeilen werden nur geschrieben, solange sie Daten sendet.</string>
+    <string name="tune_now">Jetzt</string>
+    <string name="tune_throttle">Drosselklappe</string>
+    <string name="tune_map">Saugrohrdruck (MAP)</string>
+    <string name="tune_baro">Umgebungsdruck</string>
+    <string name="tune_test_title">Drosselklappentest: MAP halb offen vs. Vollgas</string>
+    <string name="tune_test_hint">Gleicher Gang, warmer Motor. Halte jede Drehzahl (±300) einige Sekunden mit der Drosselklappe bei etwa 45, dann Vollgas (75 oder mehr). Bis %1$d kPa Unterschied: Die Drosselklappe begrenzt den Motor bei dieser Drehzahl nicht.</string>
+    <string name="tune_col_rpm">U/min</string>
+    <string name="tune_col_half">Drossel ≈45</string>
+    <string name="tune_col_full">Vollgas</string>
+    <string name="tune_col_diff">Differenz</string>
+    <string name="tune_test_legend">Es zählen nur Werte, die eine halbe Sekunde im selben Feld bleiben, nie bei Schubabschaltung. Die Tabelle beginnt bei jeder Aufzeichnung neu; die Datei behält alles.</string>
+    <string name="tune_files">Gespeicherte Protokolle</string>
+    <string name="tune_files_none">Noch keine Protokolle.</string>
+    <string name="tune_share">Teilen</string>
+    <string name="tune_delete">Löschen</string>
+    <string name="tune_share_failed">Datei konnte nicht geteilt werden.</string>
+</resources>

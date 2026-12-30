@@ -99,9 +99,16 @@ typedef struct {
     uint16_t learn_s;              /* gear learning seconds, capped */
     uint16_t shift_rpm;
     uint16_t range_l100_x100;      /* consumption the range uses, NA16 = none */
+    /* Engine tuning log (appended 2026-12, the app records these to CSV). */
+    uint16_t baro_kpa;             /* PID 33, ambient pressure; NA16 = none */
+    uint16_t o2b_mv;               /* PID 15, second O2 reading; NA16 = none */
+    uint8_t can_temp_raw;          /* 0x110 B4 as sent (scale still provisional) */
+    uint8_t can_status;            /* 0x110 B7 status bits as sent */
+    uint8_t inj_wraps;             /* bike_can_unwrap_inj wraps, 0xFF = unknown pattern */
+    uint32_t board_ms;             /* board clock when the packet was filled */
 } phone_telemetry_t;
 
-#define PHONE_TM_LEN 75
+#define PHONE_TM_LEN 86
 size_t phone_telemetry_encode(const phone_telemetry_t *in, uint8_t *buf, size_t size);
 bool phone_telemetry_decode(const uint8_t *buf, size_t len, phone_telemetry_t *out); /* tests */
 

@@ -31,19 +31,26 @@ import app.navexpress.Link
 import app.navexpress.LinkStatus
 import app.navexpress.R
 
-/** Diagnóstico: live readings, and the engine fault codes as a section of their own. */
+/** Diagnóstico: live readings, the engine fault codes, and the engine tuning log, each a section of its own. */
 @Composable
 fun DiagScreen() {
     val dtc by Link.dtc.collectAsStateWithLifecycle()
-    var faults by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         SubTabs(
             listOf(stringResource(R.string.diag_tab_readings),
-                if (dtc.total > 0) stringResource(R.string.diag_tab_faults_count, dtc.total) else stringResource(R.string.diag_tab_faults)),
-            if (faults) 1 else 0, { faults = it == 1 },
-            listOf(null, if (dtc.total > 0) Palette.orange else null),
+                if (dtc.total > 0) stringResource(R.string.diag_tab_faults_count, dtc.total) else stringResource(R.string.diag_tab_faults),
+                stringResource(R.string.tune_tab)),
+            tab, { tab = it },
+            listOf(null, if (dtc.total > 0) Palette.orange else null, null),
         )
-        Box(Modifier.weight(1f)) { if (faults) DtcScreen() else DiagReadings() }
+        Box(Modifier.weight(1f)) {
+            when (tab) {
+                1 -> DtcScreen()
+                2 -> TuneScreen()
+                else -> DiagReadings()
+            }
+        }
     }
 }
 

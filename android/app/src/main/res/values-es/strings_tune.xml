@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tune_tab">Puesta a punto</string>
+    <string name="tune_title">Registro de puesta a punto del motor</string>
+    <string name="tune_intro">Graba todas las lecturas de la placa diez veces por segundo en un archivo CSV: rpm, acelerador, presión de admisión (MAP), presión ambiente, inyección, O2, correcciones, avance, temperaturas, batería, velocidad y el GPS del móvil. Sigue grabando con la pantalla apagada.</string>
+    <string name="tune_start">Empezar a grabar</string>
+    <string name="tune_stop">Parar</string>
+    <string name="tune_recording">Grabando</string>
+    <string name="tune_mark">Marca %1$d</string>
+    <string name="tune_mark_hint">Pulsa Marca al empezar cada paso de la prueba. El número va a la columna mark del archivo.</string>
+    <string name="tune_no_board">La placa no está conectada. Solo se graban filas mientras envía datos.</string>
+    <string name="tune_now">Ahora</string>
+    <string name="tune_throttle">Acelerador</string>
+    <string name="tune_map">Presión de admisión (MAP)</string>
+    <string name="tune_baro">Presión ambiente</string>
+    <string name="tune_test_title">Prueba del acelerador: MAP a medio gas vs a fondo</string>
+    <string name="tune_test_hint">Misma marcha, motor caliente. Mantén cada rpm (±300) unos segundos con el acelerador cerca de 45 y luego a fondo (75 o más). Hasta %1$d kPa de diferencia: el acelerador no limita el motor a esas rpm.</string>
+    <string name="tune_col_rpm">rpm</string>
+    <string name="tune_col_half">Acelerador ≈45</string>
+    <string name="tune_col_full">A fondo</string>
+    <string name="tune_col_diff">Diferencia</string>
+    <string name="tune_test_legend">Solo cuentan lecturas que se quedan medio segundo en la misma celda, y nunca en corte de inyección. La tabla se reinicia en cada grabación; el archivo lo guarda todo.</string>
+    <string name="tune_files">Registros guardados</string>
+    <string name="tune_files_none">Aún no hay registros.</string>
+    <string name="tune_share">Compartir</string>
+    <string name="tune_delete">Borrar</string>
+    <string name="tune_share_failed">No se pudo compartir el archivo.</string>
+</resources>
