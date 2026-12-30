@@ -235,7 +235,13 @@ static volatile bool s_gear_report_requested;
 static volatile bool s_tank_report_requested;
 static volatile int s_fill_request;  /* 0 none, 1 add, 2 full, 3 set level */
 static volatile float s_fill_litres;
+static volatile float s_fill_km_user; /* FILL ... KM <km>, 0 = none */
 #define TANK_NVS_KEY "tank1"
+/* Fill-up history (tank_log_t), its own blob so "tank1" keeps its layout. */
+#define TANK_LOG_NVS_KEY "filllog1"
+static tank_log_t s_tank_log;
+static volatile bool s_fills_report_requested;
+static volatile bool s_fills_clear_requested;
 #define GEAR_NVS_KEY "gearhist"
 #define TANK_SAVE_PERIOD_MS 15000
 #define GEAR_SAVE_PERIOD_MS 30000
@@ -1447,6 +1453,34 @@ static void tank_save(void)
     nvs_close(nvs);
 }
 
+static void tank_log_load(void)
+{
+    tank_log_init(&s_tank_log);
+    nvs_handle_t nvs;
+    if (nvs_open(TRIP_NVS_NAMESPACE, NVS_READONLY, &nvs) != ESP_OK) return;
+    size_t len = sizeof(s_tank_log);
+    tank_log_t *t = malloc(sizeof(*t));
+    if (t != NULL) {
+        if (nvs_get_blob(nvs, TANK_LOG_NVS_KEY, t, &len) == ESP_OK && len == sizeof(*t) &&
+            tank_log_is_valid(t)) {
+            s_tank_log = *t;
+        }
+        free(t);
+    }
+    nvs_close(nvs);
+}
+
+static void tank_log_save(void)
+{
+    nvs_handle_t nvs;
+    if (nvs_open(TRIP_NVS_NAMESPACE, NVS_READWRITE, &nvs) != ESP_OK) return;
+    if (nvs_set_blob(nvs, TANK_LOG_NVS_KEY, &s_tank_log, sizeof(s_tank_log)) != ESP_OK ||
+        nvs_commit(nvs) != ESP_OK) {
+        ESP_LOGW(TAG, "fill log not saved");
+    }
+    nvs_close(nvs);
+}
+
 /* Re-applies runtime parameters after a PARAM SET. */
 static void ride_params_apply(void)
 {
@@ -1558,6 +1592,35 @@ static bool ride_speed_step(uint32_t dt_ms, float *kmh)
     return ok;
 }
 
+/* One fill record as text:
+ *   FILLREC n=<seq> full=<0|1> pump=<L> km=<km> km_user=<km|-> est=<L>
+ *           est100=<L/100km> closed=<0|1> span=<L> real=<L/100km> k=<x1000>
+ * closed=1: km/est/span run from the previous fill to full, and real is
+ * the pump's litres over that span per 100 km (on km_user when given).
+ * Unknown values are "?". */
+static void fill_rec_report(const tank_fill_rec_t *r)
+{
+    char pump[12], km[12], est[12], est100[12] = "?", span[12] = "?", real[12] = "?";
+    char km_user[12] = "-";
+    float v;
+    fmt_fixed(pump, sizeof(pump), r->pump_l, 2);
+    fmt_fixed(km, sizeof(km), r->km, 1);
+    fmt_fixed(est, sizeof(est), r->est_l, 2);
+    if (tank_rec_est_l100(r, &v)) fmt_fixed(est100, sizeof(est100), v, 2);
+    if (r->closed) fmt_fixed(span, sizeof(span), r->pump_span_l, 2);
+    if (r->km_user > 0.0f) fmt_fixed(km_user, sizeof(km_user), r->km_user, 1);
+    if (tank_rec_real_l100(r, &v)) fmt_fixed(real, sizeof(real), v, 2);
+    char line[192];
+    snprintf(line, sizeof(line),
+             "FILLREC n=%lu full=%d pump=%sL km=%s km_user=%s est=%sL est100=%s closed=%d span=%sL "
+             "real=%s k=%lu",
+             (unsigned long)r->seq, r->full ? 1 : 0, pump, km, km_user, est, est100,
+             r->closed ? 1 : 0, span, real, (unsigned long)r->k_x1000);
+    ESP_LOGI(TAG, "%s", line);
+    ble_send_text(line);
+    ble_send_text("\r");
+}
+
 static void tank_report(const char *prefix)
 {
     float k = rt_param(RTP_FUEL_K) / 1000.0f;
@@ -1616,19 +1679,27 @@ static void ride_tank_step(uint32_t dt_ms, bool speed_ok, float kmh)
         if (req == 3) {
             tank_set_level(&s_tank, litres);
         } else {
+            /* Logged first, from the state up to the pump. On a full-to-full
+             * span the suggestion counts every litre pumped over it, the
+             * partial fills in between included. */
+            const tank_fill_rec_t *rec = tank_log_fill(&s_tank_log, &s_tank, litres, req == 2, k,
+                                                         s_fill_km_user);
+            tank_fill_rec_t rec_copy = *rec;
+            tank_log_save();
             float suggested = 0.0f, estimated = 0.0f;
-            bool have = tank_fill(&s_tank, litres, req == 2, rt_param(RTP_TANK_DL) / 10.0f, k,
-                                  &suggested, &estimated);
+            bool have = tank_fill(&s_tank, rec_copy.closed ? rec_copy.pump_span_l : litres, req == 2,
+                                  rt_param(RTP_TANK_DL) / 10.0f, k, &suggested, &estimated);
             if (have) {
                 char e[12], p[12], line[128];
                 fmt_fixed(e, sizeof(e), estimated, 2);
-                fmt_fixed(p, sizeof(p), litres, 2);
+                fmt_fixed(p, sizeof(p), rec_copy.closed ? rec_copy.pump_span_l : litres, 2);
                 snprintf(line, sizeof(line), "FILL est=%sL pump=%sL k=%ld suggested_k=%ld",
                          e, p, (long)rt_param(RTP_FUEL_K), lroundf(suggested * 1000.0f));
                 ESP_LOGI(TAG, "%s", line);
                 ble_send_text(line);
                 ble_send_text("\r");
             }
+            fill_rec_report(&rec_copy);
         }
         tank_save();
         dirty = false;
@@ -1645,6 +1716,25 @@ static void ride_tank_step(uint32_t dt_ms, bool speed_ok, float kmh)
         s_tank_report_requested = false;
         tank_report("TANK");
         ble_send_text(">");
+    }
+    if (s_fills_clear_requested) {
+        s_fills_clear_requested = false;
+        tank_log_init(&s_tank_log);
+        tank_log_save();
+        ESP_LOGI(TAG, "fill log cleared");
+        ble_send_text("OK\r>");
+    }
+    if (s_fills_report_requested) {
+        s_fills_report_requested = false;
+        tank_fill_rec_t r;
+        for (uint32_t i = 0; tank_log_get(&s_tank_log, i, &r); ++i) fill_rec_report(&r);
+        char line[12];
+        fmt_fixed(line, sizeof(line), s_tank_log.pump_since_full_l, 2);
+        char end[80];
+        snprintf(end, sizeof(end), "FILLS END count=%lu partial_since_full=%sL",
+                 (unsigned long)s_tank_log.seq, line);
+        ble_send_text(end);
+        ble_send_text("\r>");
     }
     /* Saved like the trip: every period while riding, and once the
      * engine stops. */
@@ -2356,15 +2446,27 @@ static void process_elm_command(char *command)
         bool set = command[0] == 'T';
         char *end = NULL;
         float litres = strtof(command + (full ? 10 : 9), &end);
-        if (end == NULL || end == command + (full ? 10 : 9) || !(litres >= 0.0f) || litres > 100.0f ||
-            s_fill_request != 0) {
+        bool ok = end != NULL && end != command + (full ? 10 : 9);
+        /* Optional " KM <km>": the span's km off the bike's trip meter. */
+        float km_user = 0.0f;
+        if (ok && !set && !strncmp(end, " KM ", 4)) {
+            char *kend = NULL;
+            km_user = strtof(end + 4, &kend);
+            ok = kend != NULL && kend != end + 4 && km_user > 0.0f && km_user < 100000.0f;
+        }
+        if (!ok || !(litres >= 0.0f) || litres > 100.0f || s_fill_request != 0) {
             ble_send_text("ERROR\r>");
         } else {
+            s_fill_km_user = km_user;
             s_fill_litres = litres;
             s_fill_request = set ? 3 : full ? 2 : 1; /* fuel_task answers with TANK */
         }
     } else if (!strcmp(command, "TANK")) {
         s_tank_report_requested = true;
+    } else if (!strcmp(command, "FILLS")) {
+        s_fills_report_requested = true; /* fuel_task answers, newest first */
+    } else if (!strcmp(command, "FILLS CLEAR")) {
+        s_fills_clear_requested = true;
     } else if (!strcmp(command, "GEAR")) {
         s_gear_report_requested = true;
     } else if (!strcmp(command, "GEAR RESET")) {
@@ -3044,6 +3146,7 @@ void app_main(void)
     speed_select_init(&s_speed_sel);
     gear_load();
     tank_load();
+    tank_log_load();
     trip_load();
     cal_load();
     s_cal_report_requested = true; /* print what was learnt so far at start-up */

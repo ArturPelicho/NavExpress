@@ -74,6 +74,61 @@ int main(void)
     bad.magic = 0;
     assert(!tank_is_valid(&bad));
 
+    /* Fill-up history and real consumption, partial fills included. */
+    {
+        tank_state_t s;
+        tank_log_t log;
+        tank_init(&s);
+        tank_log_init(&log);
+        assert(tank_log_is_valid(&log));
+        tank_fill_rec_t r;
+        float l100 = 0.0f;
+        assert(!tank_log_get(&log, 0, &r));
+
+        /* First fill to full: nothing to close yet. */
+        const tank_fill_rec_t *p = tank_log_fill(&log, &s, 7.0f, true, k, 0.0f);
+        assert(p->seq == 1 && p->full && !p->closed && !tank_rec_real_l100(p, &l100));
+        tank_fill(&s, 7.0f, true, 12.0f, k, NULL, NULL);
+
+        /* 100 km on 2.5 L (board), then 2 L partial. */
+        for (int i = 0; i < 100; ++i) tank_add(&s, per_litre * 0.025, 1.0);
+        p = tank_log_fill(&log, &s, 2.0f, false, k, 0.0f);
+        assert(!p->closed && near(p->km, 100.0, 1e-3) && near(p->est_l, 2.5, 1e-3));
+        assert(tank_rec_est_l100(p, &l100) && near(l100, 2.5, 1e-3));
+        assert(near(log.pump_since_full_l, 2.0, 1e-6));
+        tank_fill(&s, 2.0f, false, 12.0f, k, NULL, NULL);
+
+        /* 60 km on 1.5 L (board), fill to full with 4.4 L: the pump put
+         * 6.4 L in over 160 km, the board counted 4.0 L. */
+        tank_add(&s, per_litre * 1.5, 60.0);
+        /* The rider's trip meter says 200 km (the board missed 40 without
+         * a speed source): real uses 200, the estimate the board's 160. */
+        tank_log_t log2 = log;
+        const tank_fill_rec_t *q = tank_log_fill(&log2, &s, 4.4f, true, k, 200.0f);
+        assert(tank_rec_real_l100(q, &l100) && near(l100, 3.2, 1e-3));
+        assert(tank_rec_est_l100(q, &l100) && near(l100, 2.5, 1e-3));
+        p = tank_log_fill(&log, &s, 4.4f, true, k, 0.0f);
+        assert(p->closed && near(p->km, 160.0, 1e-3) && near(p->est_l, 4.0, 1e-3));
+        assert(near(p->pump_span_l, 6.4, 1e-4));
+        assert(tank_rec_real_l100(p, &l100) && near(l100, 4.0, 1e-3));
+        assert(tank_rec_est_l100(p, &l100) && near(l100, 2.5, 1e-3));
+        assert(log.pump_since_full_l == 0.0f && p->k_x1000 == 180);
+        float sk2 = 0.0f, est2 = 0.0f;
+        assert(tank_fill(&s, p->pump_span_l, true, 12.0f, k, &sk2, &est2));
+        assert(near(sk2, k * 6.4 / 4.0, 1e-4));
+
+        /* Ring keeps the newest TANK_LOG_LEN, newest first. */
+        for (int i = 0; i < TANK_LOG_LEN + 3; ++i) tank_log_fill(&log, &s, 1.0f, false, k, 0.0f);
+        assert(log.seq == 3 + TANK_LOG_LEN + 3);
+        assert(tank_log_get(&log, 0, &r) && r.seq == log.seq);
+        assert(tank_log_get(&log, TANK_LOG_LEN - 1, &r) && r.seq == log.seq - TANK_LOG_LEN + 1);
+        assert(!tank_log_get(&log, TANK_LOG_LEN, &r));
+
+        tank_log_t badlog = log;
+        badlog.magic = 0;
+        assert(!tank_log_is_valid(&badlog));
+    }
+
     printf("tank: all tests passed\n");
     return 0;
 }
